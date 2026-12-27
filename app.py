@@ -197,12 +197,13 @@ MODEL_PRIORITY = [
 ]
 
 # ---------------- Helpers ----------------
-def get_gemini_client():
-    api_key = None
-    try:
-        api_key = st.secrets.get("GEMINI_API_KEY")
-    except Exception:
-        api_key = None
+def get_gemini_client(custom_key=None):
+    api_key = (custom_key or "").strip()
+    if not api_key:
+        try:
+            api_key = st.secrets.get("GEMINI_API_KEY")
+        except Exception:
+            api_key = None
     api_key = api_key or os.environ.get("GEMINI_API_KEY")
     if not api_key:
         return None
@@ -311,6 +312,13 @@ with st.sidebar:
 
     chaos_level = st.slider("🔥 Chaos Mode (Pressure Level)", 1, 5, 4)
     st.divider()
+    user_api_key = st.text_input(
+        "?? Custom Gemini API Key (Optional)",
+        type="password",
+        placeholder="Leave blank to use default demo key",
+        help="Judges can leave this empty. Public users can paste their own Gemini API key here.",
+    )
+    st.divider()
     st.markdown(
         """
         <div class="pricing-box">
@@ -334,7 +342,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-client = get_gemini_client()
+client = get_gemini_client(user_api_key)
 if not client:
     st.warning("🔑 **GEMINI_API_KEY** not found. Add it to `.streamlit/secrets.toml` or environment variables.")
 
